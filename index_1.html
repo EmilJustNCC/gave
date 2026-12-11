@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der er en gave til dig 🎁</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 40%, #fdf6ec 0%, #f1e4d0 100%);
+    color: #3b2f2a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; overflow-x: hidden; text-align: center; padding: 24px;
+  }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin-bottom: 8px; }
+  .hint { font-size: 1.05rem; opacity: .7; margin-bottom: 40px; }
+
+  /* ---------- Gaven ---------- */
+  .gift {
+    position: relative; width: 200px; height: 200px; cursor: pointer;
+    animation: shake 1.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gift:hover { animation-duration: .8s; }
+  .box {
+    position: absolute; bottom: 0; left: 10px; width: 180px; height: 140px;
+    background: #c0392b; border-radius: 6px;
+    box-shadow: inset 0 -12px 0 rgba(0,0,0,.12), 0 14px 24px rgba(0,0,0,.18);
+  }
+  .lid {
+    position: absolute; top: 28px; left: 0; width: 200px; height: 42px;
+    background: #d64535; border-radius: 6px; z-index: 2;
+    box-shadow: 0 4px 0 rgba(0,0,0,.12);
+    transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .7s;
+  }
+  .ribbon-v {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 28px; background: #f4c542;
+  }
+  .box .ribbon-v { top: 0; bottom: 0; }
+  .lid .ribbon-v { top: 0; bottom: 0; }
+  .bow {
+    position: absolute; top: -30px; left: 50%; width: 0; height: 0;
+  }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 0; width: 46px; height: 32px;
+    border: 9px solid #f4c542; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  }
+  .bow::before { right: 0; transform: rotate(-20deg); }
+  .bow::after  { left: 0;  transform: rotate(20deg); }
+
+  @keyframes shake {
+    0%, 55%, 100% { transform: rotate(0); }
+    60% { transform: rotate(-7deg); }
+    65% { transform: rotate(7deg); }
+    70% { transform: rotate(-6deg); }
+    75% { transform: rotate(5deg); }
+    80% { transform: rotate(-3deg); }
+    85% { transform: rotate(2deg); }
+    90% { transform: rotate(0); }
+  }
+
+  /* ---------- Åbnet ---------- */
+  .opened .gift { animation: none; cursor: default; }
+  .opened .lid { transform: translate(60px, -160px) rotate(35deg); opacity: 0; }
+  .opened .box { animation: drop .6s .3s forwards; }
+  @keyframes drop { to { transform: translateY(40px) scale(.9); opacity: 0; } }
+  .intro { transition: opacity .4s; }
+  .opened .intro { opacity: 0; pointer-events: none; }
+
+  .reveal {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transform: scale(.6);
+    transition: opacity .6s .5s, transform .8s .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .opened .reveal { opacity: 1; pointer-events: auto; transform: scale(1); }
+  .reveal img {
+    max-width: min(92vw, 620px); max-height: 82vh; width: auto; height: auto;
+    border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    background: #fff; padding: 8px;
+  }
+  .reveal p { margin-top: 18px; font-size: 1.2rem; font-weight: 600; }
+
+  /* ---------- Konfetti ---------- */
+  .confetti {
+    position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 2px;
+    pointer-events: none; z-index: 10;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Der er en gave til dig!</h1>
+    <p class="hint">Tryk på gaven for at åbne den</p>
+  </div>
+
+  <div class="gift" id="gift" role="button" tabindex="0" aria-label="Åbn gaven">
+    <div class="lid"><div class="ribbon-v"></div><div class="bow"></div></div>
+    <div class="box"><div class="ribbon-v"></div></div>
+  </div>
+
+  <div class="reveal" aria-hidden="true">
+    <img src="gave.jpg" alt="På tur i natur – 15.-16. maj 2026. Hytten ligger tæt på andre eventyr.">
+    <p>God tur! 🌿</p>
+  </div>
+
+<script>
+  const gift = document.getElementById('gift');
+  const colors = ['#c0392b', '#f4c542', '#2e8b57', '#3a7bd5', '#e67e22', '#8e44ad'];
+
+  function confetti() {
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px');
+      c.style.setProperty('--rot', (Math.random() * 1080) + 'deg');
+      c.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      c.style.animationDelay = (Math.random() * .6) + 's';
+      document.body.appendChild(c);
+      c.addEventListener('animationend', () => c.remove());
+    }
+  }
+
+  function openGift() {
+    if (document.body.classList.contains('opened')) return;
+    document.body.classList.add('opened');
+    document.querySelector('.reveal').setAttribute('aria-hidden', 'false');
+    confetti();
+  }
+
+  gift.addEventListener('click', openGift);
+  gift.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); }
+  });
+</script>
+</body>
+</html>
